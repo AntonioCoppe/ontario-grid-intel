@@ -180,3 +180,35 @@ export interface YTDPeakContext {
 export interface GAHunterPrediction extends PeakPrediction {
   ytd_context: YTDPeakContext;
 }
+
+// User Settings & Alerts Types
+export interface UserSettings {
+  user_id: string;
+  alert_threshold: number;
+  alerts_enabled: boolean;
+  channels: string[];
+  facility_load_mw: number | null;
+  facility_name: string | null;
+}
+
+export interface UserAlert {
+  id: number;
+  timestamp: string | null;
+  alert_level: 'low' | 'medium' | 'high' | 'critical';
+  probability: number;
+  message: string;
+  is_read: boolean;
+}
+
+export interface CostTicker {
+  configured: boolean;
+  facility_name?: string;
+  facility_load_mw?: number;
+  current_price_hoep?: number;
+  hourly_cost?: number;
+  daily_cost_estimate?: number;
+  cost_status?: 'normal' | 'elevated' | 'favorable';
+  price_vs_avg_percent?: number;
+  message?: string;
+  timestamp?: string;
+}

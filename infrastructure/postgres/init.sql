@@ -219,3 +219,40 @@ SELECT add_retention_policy('fact_intertie_flow', INTERVAL '90 days', if_not_exi
 
 -- Keep peak data longer (3 years for GA analysis)
 SELECT add_retention_policy('fact_demand_peaks', INTERVAL '1095 days', if_not_exists => TRUE);
+
+-- ============================================
+-- USER SETTINGS & ALERTS (Enterprise Features)
+-- ============================================
+
+-- User alert settings (notification preferences)
+CREATE TABLE user_alert_settings (
+    user_id VARCHAR(100) PRIMARY KEY,
+    alert_threshold DECIMAL(3, 2) DEFAULT 0.80, -- 0-1, default 80%
+    alerts_enabled BOOLEAN DEFAULT TRUE,
+    channels VARCHAR(100) DEFAULT 'in_app', -- comma-separated: in_app,email,sms
+    facility_load_mw DECIMAL(10, 2), -- User's facility average load
+    facility_name VARCHAR(200),
+    last_alert_time TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- User alerts history
+CREATE TABLE user_alerts (
+    id SERIAL PRIMARY KEY,
+    user_id VARCHAR(100) NOT NULL,
+    alert_time TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    alert_level VARCHAR(20) NOT NULL,
+    probability DECIMAL(5, 4),
+    message TEXT,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_user_alerts_user ON user_alerts (user_id, alert_time DESC);
+CREATE INDEX idx_user_alerts_unread ON user_alerts (user_id, is_read) WHERE is_read = FALSE;
+
+-- Default user for demo purposes
+INSERT INTO user_alert_settings (user_id, alert_threshold, alerts_enabled, channels, facility_load_mw, facility_name)
+VALUES ('default', 0.80, TRUE, 'in_app', 5.0, 'Demo Facility')
+ON CONFLICT (user_id) DO NOTHING;

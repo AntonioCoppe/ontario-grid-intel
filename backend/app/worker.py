@@ -58,6 +58,11 @@ celery_app.conf.beat_schedule = {
         "task": "app.worker.update_peak_prediction",
         "schedule": 900.0,
     },
+    # Check for alerts every 5 minutes
+    "check-alerts-every-5-min": {
+        "task": "app.worker.check_and_send_alerts",
+        "schedule": 300.0,
+    },
 }
 
 
@@ -136,3 +141,21 @@ def run_full_ingestion(date: str = "today"):
     """Run a complete data ingestion cycle (manual trigger)."""
     from app.etl.scraper_ieso import run_full_ingestion as ingest
     return ingest(date)
+
+
+@celery_app.task
+def check_and_send_alerts():
+    """
+    Check peak conditions and send alerts if thresholds are crossed.
+
+    This is the "Wake Up Call" feature that notifies users when
+    peak probability exceeds their configured threshold.
+    """
+    try:
+        from app.services.alert_service import alert_service
+        result = alert_service.check_and_alert()
+        logger.info(f"Alert check completed: {result['alerts_triggered']} alerts triggered")
+        return result
+    except Exception as e:
+        logger.error(f"Error checking alerts: {e}")
+        return {"status": "error", "message": str(e)}

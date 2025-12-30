@@ -2,84 +2,476 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom scrollbar */
+/**
+ * HP-HMI "Dark Cockpit" Global Styles
+ * ISA-101 Compliant Design System
+ */
+
+/* === FONT IMPORTS === */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+/* === BASE LAYER === */
+@layer base {
+  :root {
+    /* CSS Custom Properties for dynamic theming */
+    --cockpit-bg: #020617;
+    --cockpit-surface: #0f172a;
+    --cockpit-elevated: #1e293b;
+    --cockpit-border: #334155;
+
+    --hmi-primary: #f1f5f9;
+    --hmi-secondary: #94a3b8;
+    --hmi-muted: #64748b;
+
+    --alert-critical: #ef4444;
+    --alert-warning: #f59e0b;
+    --status-live: #06b6d4;
+
+    /* Gauge variables */
+    --gauge-offset: 283;
+  }
+
+  html {
+    @apply antialiased;
+    font-feature-settings: 'tnum' 1; /* Tabular figures for numbers */
+  }
+
+  body {
+    @apply bg-cockpit-bg text-hmi-primary;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  /* Ensure monospace for data values */
+  [data-value],
+  .font-mono,
+  .font-data {
+    font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+    font-feature-settings: 'tnum' 1;
+  }
+}
+
+/* === SCROLLBAR (HP-HMI Dark Theme) === */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #1f2937;
+  background: var(--cockpit-surface);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #4b5563;
+  background: var(--cockpit-border);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #6b7280;
+  background: var(--hmi-muted);
 }
 
-/* Mapbox overrides */
-.mapboxgl-ctrl-attrib {
-  display: none !important;
+/* === COMPONENT LAYER === */
+@layer components {
+  /* Dashboard Card - HP-HMI Surface */
+  .cockpit-card {
+    @apply bg-cockpit-surface border border-cockpit-border rounded-cockpit p-4;
+    @apply shadow-cockpit transition-shadow duration-200;
+  }
+
+  .cockpit-card:hover {
+    @apply shadow-cockpit-lg;
+  }
+
+  /* Elevated Card (Modal, Dropdown) */
+  .cockpit-elevated {
+    @apply bg-cockpit-elevated border border-cockpit-border rounded-cockpit p-4;
+    @apply shadow-cockpit-lg;
+  }
+
+  /* KPI Card Specific */
+  .kpi-card {
+    @apply cockpit-card relative overflow-hidden;
+  }
+
+  .kpi-card::before {
+    content: '';
+    @apply absolute inset-0 opacity-5;
+    background: linear-gradient(135deg, transparent 0%, currentColor 100%);
+  }
+
+  /* Alert States */
+  .alert-critical {
+    @apply border-alert-critical bg-alert-critical/10;
+    animation: pulse-critical 1s ease-in-out infinite;
+  }
+
+  .alert-warning {
+    @apply border-alert-warning bg-alert-warning/10;
+    animation: pulse-warning 2s ease-in-out infinite;
+  }
+
+  .alert-caution {
+    @apply border-yellow-500 bg-yellow-500/10;
+  }
+
+  /* Status Indicator Dot */
+  .status-dot {
+    @apply w-2 h-2 rounded-full;
+  }
+
+  .status-dot--live {
+    @apply bg-status-live shadow-glow-live;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .status-dot--normal {
+    @apply bg-status-normal;
+  }
+
+  .status-dot--warning {
+    @apply bg-alert-warning;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .status-dot--critical {
+    @apply bg-alert-critical;
+    animation: pulse 1s ease-in-out infinite;
+  }
+
+  /* Sidebar Navigation */
+  .nav-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-lg;
+    @apply text-hmi-secondary hover:text-hmi-primary hover:bg-cockpit-elevated;
+    @apply transition-all duration-200 cursor-pointer;
+  }
+
+  .nav-item--active {
+    @apply bg-cockpit-elevated text-hmi-primary border-l-2 border-status-live;
+  }
+
+  /* Data Labels */
+  .data-label {
+    @apply text-label text-hmi-secondary uppercase tracking-wider;
+  }
+
+  .data-value {
+    @apply font-data text-kpi text-hmi-primary tabular-nums;
+  }
+
+  .data-value--sm {
+    @apply font-data text-kpi-sm text-hmi-primary tabular-nums;
+  }
+
+  .data-unit {
+    @apply text-sm text-hmi-muted ml-1;
+  }
+
+  /* Trend Indicators */
+  .trend-up {
+    @apply text-alert-success;
+  }
+
+  .trend-down {
+    @apply text-alert-critical;
+  }
+
+  .trend-neutral {
+    @apply text-hmi-muted;
+  }
+
+  /* Sparkline Container */
+  .sparkline-container {
+    @apply absolute bottom-0 left-0 right-0 h-16 opacity-30;
+    mask-image: linear-gradient(to top, black 0%, transparent 100%);
+  }
+
+  /* Context Bar (min-max range indicator) */
+  .context-bar {
+    @apply relative h-1 bg-cockpit-border rounded-full overflow-hidden;
+  }
+
+  .context-bar__fill {
+    @apply absolute top-0 left-0 h-full bg-status-live rounded-full;
+    transition: width 0.5s ease-out;
+  }
+
+  .context-bar__marker {
+    @apply absolute top-1/2 -translate-y-1/2 w-2 h-2 bg-hmi-primary rounded-full;
+    @apply shadow-md;
+    transition: left 0.5s ease-out;
+  }
+
+  /* Delta Badge */
+  .delta-badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .delta-badge--positive {
+    @apply bg-alert-success/20 text-alert-success;
+  }
+
+  .delta-badge--negative {
+    @apply bg-alert-critical/20 text-alert-critical;
+  }
+
+  .delta-badge--neutral {
+    @apply bg-cockpit-elevated text-hmi-secondary;
+  }
+
+  /* Gauge (GA Predator) */
+  .gauge-container {
+    @apply relative;
+  }
+
+  .gauge-track {
+    fill: none;
+    stroke: var(--cockpit-border);
+    stroke-width: 12;
+  }
+
+  .gauge-fill {
+    fill: none;
+    stroke-width: 12;
+    stroke-linecap: round;
+    transform-origin: center;
+    transform: rotate(-90deg);
+    transition: stroke-dashoffset 1s ease-out, stroke 0.3s ease;
+  }
+
+  .gauge-fill--low {
+    stroke: var(--hmi-muted);
+  }
+
+  .gauge-fill--medium {
+    stroke: var(--alert-warning);
+  }
+
+  .gauge-fill--high {
+    stroke: var(--alert-critical);
+    filter: drop-shadow(0 0 10px var(--alert-critical));
+  }
+
+  /* Treemap */
+  .treemap-tile {
+    @apply transition-all duration-200 cursor-pointer;
+    stroke: var(--cockpit-bg);
+    stroke-width: 2;
+  }
+
+  .treemap-tile:hover {
+    filter: brightness(1.2);
+    stroke-width: 3;
+  }
+
+  .treemap-label {
+    @apply font-medium text-white pointer-events-none;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Flow Lines (Intertie) */
+  .flow-line {
+    stroke-dasharray: 10 5;
+    stroke-linecap: round;
+  }
+
+  .flow-line--export {
+    animation: flowRight 1.5s linear infinite;
+  }
+
+  .flow-line--import {
+    animation: flowLeft 1.5s linear infinite;
+  }
+
+  .flow-line--congested {
+    stroke: var(--alert-critical);
+    filter: drop-shadow(0 0 5px var(--alert-critical));
+  }
+
+  /* Heatmap Zones */
+  .heatmap-zone {
+    @apply transition-all duration-300 cursor-pointer;
+    stroke: var(--cockpit-border);
+    stroke-width: 1;
+  }
+
+  .heatmap-zone:hover {
+    stroke: var(--hmi-primary);
+    stroke-width: 2;
+    filter: brightness(1.1);
+  }
+
+  /* Tooltip (HP-HMI Dark) */
+  .hmi-tooltip {
+    @apply bg-cockpit-elevated border border-cockpit-border rounded-lg p-3;
+    @apply shadow-cockpit-lg text-sm;
+    @apply animate-fade-in;
+  }
+
+  .hmi-tooltip__title {
+    @apply font-semibold text-hmi-primary mb-2;
+  }
+
+  .hmi-tooltip__row {
+    @apply flex justify-between gap-4 py-1;
+  }
+
+  .hmi-tooltip__label {
+    @apply text-hmi-secondary;
+  }
+
+  .hmi-tooltip__value {
+    @apply font-data text-hmi-primary tabular-nums;
+  }
 }
 
-/* Dashboard card styles */
-.dashboard-card {
-  @apply bg-gray-900 border border-gray-800 rounded-lg p-4;
+/* === UTILITY LAYER === */
+@layer utilities {
+  /* Tabular Numbers */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  /* Text Glow Effects */
+  .text-glow-live {
+    text-shadow: 0 0 10px var(--status-live);
+  }
+
+  .text-glow-critical {
+    text-shadow: 0 0 15px var(--alert-critical);
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Gradient Masks */
+  .mask-fade-bottom {
+    mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+  }
+
+  .mask-fade-right {
+    mask-image: linear-gradient(to right, black 80%, transparent 100%);
+  }
 }
 
-/* Alert pulse animation */
-.alert-pulse {
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-@keyframes pulse {
+/* === KEYFRAME ANIMATIONS === */
+@keyframes pulse-critical {
   0%, 100% {
     opacity: 1;
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
   }
   50% {
-    opacity: 0.5;
+    opacity: 0.85;
+    box-shadow: 0 0 20px 10px rgba(239, 68, 68, 0.3);
   }
 }
 
-/* Recharts customization */
+@keyframes pulse-warning {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5);
+  }
+  50% {
+    opacity: 0.9;
+    box-shadow: 0 0 15px 5px rgba(245, 158, 11, 0.2);
+  }
+}
+
+@keyframes flowRight {
+  0% { stroke-dashoffset: 30; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes flowLeft {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 30; }
+}
+
+/* === RECHARTS CUSTOMIZATION (HP-HMI) === */
 .recharts-cartesian-axis-tick-value {
-  fill: #9ca3af;
-  font-size: 12px;
+  fill: var(--hmi-secondary);
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
 }
 
 .recharts-legend-item-text {
-  color: #d1d5db !important;
+  color: var(--hmi-secondary) !important;
+  font-size: 12px;
 }
 
 .recharts-tooltip-wrapper {
   outline: none;
 }
 
-/* Intertie flow animation */
-.flow-line {
-  stroke-dasharray: 10;
+.recharts-default-tooltip {
+  background: var(--cockpit-elevated) !important;
+  border: 1px solid var(--cockpit-border) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5) !important;
 }
 
-.flow-export {
-  animation: flowRight 1s linear infinite;
+.recharts-tooltip-label {
+  color: var(--hmi-primary) !important;
+  font-weight: 600 !important;
+  margin-bottom: 8px !important;
 }
 
-.flow-import {
-  animation: flowLeft 1s linear infinite;
+.recharts-tooltip-item {
+  color: var(--hmi-secondary) !important;
+  font-family: 'JetBrains Mono', monospace !important;
 }
 
-@keyframes flowRight {
-  to {
-    stroke-dashoffset: -20;
-  }
+.recharts-tooltip-item-value {
+  color: var(--hmi-primary) !important;
 }
 
-@keyframes flowLeft {
-  to {
-    stroke-dashoffset: 20;
-  }
+/* Remove grid lines by default */
+.recharts-cartesian-grid line {
+  stroke: var(--cockpit-border);
+  stroke-opacity: 0.3;
+}
+
+/* === MAPBOX OVERRIDES === */
+.mapboxgl-ctrl-attrib {
+  display: none !important;
+}
+
+.mapboxgl-ctrl-logo {
+  display: none !important;
+}
+
+/* === SELECTION STYLING === */
+::selection {
+  background: var(--status-live);
+  color: var(--cockpit-bg);
+}
+
+/* === FOCUS STATES (Accessibility) === */
+:focus-visible {
+  outline: 2px solid var(--status-live);
+  outline-offset: 2px;
+}
+
+/* === LOADING SKELETON === */
+.skeleton {
+  @apply bg-cockpit-elevated rounded;
+  background: linear-gradient(
+    90deg,
+    var(--cockpit-elevated) 25%,
+    var(--cockpit-border) 50%,
+    var(--cockpit-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }

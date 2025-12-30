@@ -127,3 +127,39 @@ export function useYTDPeakContext() {
     staleTime: 60000,
   });
 }
+
+// User Settings & Alerts Hooks
+export function useUserSettings(userId = 'default') {
+  return useQuery({
+    queryKey: ['userSettings', userId],
+    queryFn: () => gridApi.getUserSettings(userId),
+    staleTime: 300000, // 5 minutes
+  });
+}
+
+export function useUserAlerts(userId = 'default', limit = 20) {
+  return useQuery({
+    queryKey: ['userAlerts', userId, limit],
+    queryFn: () => gridApi.getUserAlerts(userId, limit),
+    refetchInterval: REALTIME_INTERVAL,
+    staleTime: 30000,
+  });
+}
+
+export function useUnreadAlertCount(userId = 'default') {
+  return useQuery({
+    queryKey: ['unreadAlertCount', userId],
+    queryFn: () => gridApi.getUnreadAlertCount(userId),
+    refetchInterval: REALTIME_INTERVAL,
+    staleTime: 30000,
+  });
+}
+
+export function useCostTicker(userId = 'default') {
+  return useQuery({
+    queryKey: ['costTicker', userId],
+    queryFn: () => gridApi.getCostTicker(userId),
+    refetchInterval: REALTIME_INTERVAL,
+    staleTime: 30000,
+  });
+}

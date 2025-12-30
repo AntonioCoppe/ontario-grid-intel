@@ -1,0 +1,85 @@
+# Git
+.git
+.gitignore
+
+# Environment files (use docker-compose env instead)
+.env
+.env.*
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+venv/
+.venv/
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node
+node_modules/
+.next/
+out/
+.npm
+.pnpm-store/
+*.tsbuildinfo
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# AI Tools
+.claude/
+.claude_files/
+.gemini/
+.cursor/
+.aider*
+.continue/
+CLAUDE.md
+digest.txt
+**/digest.txt
+
+# Docker (avoid recursive)
+Dockerfile
+docker-compose*.yml
+postgres_data/
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+*.pid
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Documentation
+README.md
+docs/
+*.md
+
+# Build artifacts
+dist/
+build/
+
+# Testing
+coverage/
+.nyc_output/
+tests/
+__tests__/
+
+# Misc
+*.bak
+*.tmp
+*.temp
+.cache/

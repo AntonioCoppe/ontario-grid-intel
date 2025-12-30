@@ -2,6 +2,7 @@
 .env
 .env.local
 .env.*.local
+*.env
 
 # Python
 __pycache__/
@@ -11,18 +12,29 @@ __pycache__/
 .Python
 venv/
 ENV/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
 
 # Node
 node_modules/
 .next/
 out/
 .npm
+.pnpm-store/
+*.tsbuildinfo
 
 # IDE
 .vscode/
 .idea/
 *.swp
 *.swo
+*.sublime-project
+*.sublime-workspace
 
 # Docker
 postgres_data/
@@ -34,3 +46,37 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+.directory
+*~
+
+# AI Tools (Claude, Gemini, Cursor, etc.)
+.claude/
+.claude_files/
+.gemini/
+.cursor/
+.aider*
+.continue/
+CLAUDE.md
+digest.txt
+**/digest.txt
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+*.pid
+
+# Build artifacts
+dist/
+build/
+*.egg
+.eggs/
+
+# Testing
+coverage/
+.nyc_output/
+
+# Misc
+*.bak
+*.tmp
+*.temp
+.cache/
