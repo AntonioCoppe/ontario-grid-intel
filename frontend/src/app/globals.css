@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1f2937;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4b5563;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
+}
+
+/* Mapbox overrides */
+.mapboxgl-ctrl-attrib {
+  display: none !important;
+}
+
+/* Dashboard card styles */
+.dashboard-card {
+  @apply bg-gray-900 border border-gray-800 rounded-lg p-4;
+}
+
+/* Alert pulse animation */
+.alert-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Recharts customization */
+.recharts-cartesian-axis-tick-value {
+  fill: #9ca3af;
+  font-size: 12px;
+}
+
+.recharts-legend-item-text {
+  color: #d1d5db !important;
+}
+
+.recharts-tooltip-wrapper {
+  outline: none;
+}
+
+/* Intertie flow animation */
+.flow-line {
+  stroke-dasharray: 10;
+}
+
+.flow-export {
+  animation: flowRight 1s linear infinite;
+}
+
+.flow-import {
+  animation: flowLeft 1s linear infinite;
+}
+
+@keyframes flowRight {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@keyframes flowLeft {
+  to {
+    stroke-dashoffset: 20;
+  }
+}
